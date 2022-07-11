@@ -5,8 +5,10 @@ A small optimizer for code written using the instruction set of the game ["Human
 ## Roadmap
 
 ```md
+  [X] Scanner
   [ ] Parser
   [ ] Code Generator
+  [?] Proper Tests
   [ ] Optimizer
     [ ] Speed
     [ ] Size
