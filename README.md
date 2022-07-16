@@ -5,12 +5,17 @@ A small optimizer for code written using the instruction set of the game ["Human
 ## Roadmap
 
 ```md
+[ ] Unimplemented
+[?] Optional
+[X] Completed
+```
+
+```md
   [X] Scanner
-  [ ] Parser
+  [X] Parser
+    [?] Better error messages?
   [ ] Code Generator
-  [?] Proper Tests
-  [ ] Optimizer
-    [ ] Speed
-    [ ] Size
-  [?] Compiler from subset of python to HRM assembly.
+  [ ] Proper Tests
+  [ ] Compiler from subset of python to HRM assembly.
+  [ ] Optimizations
 ```

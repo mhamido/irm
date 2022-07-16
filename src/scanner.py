@@ -1,6 +1,4 @@
-from typing import Callable, Dict, Iterator
-
-from pandas import value_counts
+from typing import Callable
 from tokens import Token, TokenKind
 
 class Scanner():
@@ -23,6 +21,9 @@ class Scanner():
 
         "COPYTO": TokenKind.COPY_TO,
         "COPYFROM": TokenKind.COPY_FROM,
+
+        "BUMPUP": TokenKind.BUMP_UP,
+        "BUMPDN": TokenKind.BUMP_DOWN,
 
         "DEFINE": TokenKind.DEFINE,
         "LABEL": TokenKind.LABEL,
@@ -49,6 +50,8 @@ class Scanner():
         return char
 
     def peek(self) -> str:
+        if self._current >= len(self.source):
+            return '\0'
         return self.source[self._current]
     
     def make_token(self, value: str, kind: TokenKind) -> Token:
@@ -61,30 +64,36 @@ class Scanner():
                     yield self.make_token('\0', TokenKind.EOF)
                     return
 
+                case '[':
+                    yield self.make_token('[', TokenKind.OPEN_BRACKET)
+                
+                case ']':
+                    yield self.make_token(']', TokenKind.CLOSE_BRACKET)
+
                 case ':':
                     yield self.make_token(':', TokenKind.COLON)
 
                 case '-' if self.peek() == '-':
                     self.advance()
                     yield self.__finish(
-                        '--',
-                        lambda c: c != '\n',
-                        lambda _: TokenKind.COMMENT,
-                        True
+                        start='--',
+                        cond=lambda c: c != '\n',
+                        kind=lambda _: TokenKind.COMMENT,
+                        include_space=True
                     )
         
                 case char if char.isdigit():
                     yield self.__finish(
-                        char,
-                        lambda c: c.isdigit(),
-                        lambda _: TokenKind.INTEGER
+                        start=char,
+                        cond=lambda c: c.isdigit(),
+                        kind=lambda _: TokenKind.INTEGER
                     )
 
                 case char if char.isalpha():
                     yield self.__finish(
-                        char,
-                        lambda c: c.isalnum(),
-                        lambda value: self.KEYWORDS.get(value, TokenKind.STRING)
+                        start=char,
+                        cond=lambda c: c.isalnum(),
+                        kind=lambda value: self.KEYWORDS.get(value, TokenKind.STRING)
                     )
 
                 case char:
@@ -94,7 +103,7 @@ class Scanner():
         self, 
         start: str, 
         cond: Callable[[str], bool], 
-        gen_kind: Callable[[str], TokenKind], 
+        kind: Callable[[str], TokenKind], 
         include_space=False
     ):
         buffer = [start]
@@ -103,6 +112,6 @@ class Scanner():
             buffer.append(self.advance(include_space))
 
         value = ''.join(buffer)
-        kind = gen_kind(value)
+        actual_kind = kind(value)
 
-        return self.make_token(value, kind)
+        return self.make_token(value, actual_kind)

@@ -1,0 +1,19 @@
+-- HUMAN RESOURCE MACHINE PROGRAM --
+
+Start:
+    INBOX   
+    JUMPN    IsNegative
+    INBOX   
+    JUMPN    EmitOne
+EmitZero:
+    COPYFROM 4
+    OUTBOX  
+    JUMP     Start
+IsNegative:
+    INBOX   
+    JUMPN    EmitZero
+EmitOne:
+    COPYFROM 5
+    OUTBOX  
+    JUMP     Start
+

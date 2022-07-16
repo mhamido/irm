@@ -11,6 +11,9 @@ class TokenKind(Enum):
   ADD = auto()
   SUB = auto()
 
+  OPEN_BRACKET = auto()
+  CLOSE_BRACKET = auto()
+
   BUMP_UP = auto()
   BUMP_DOWN = auto()
 

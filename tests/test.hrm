@@ -1,0 +1,17 @@
+  JUMP       B
+A: 
+  OUTBOX
+B: 
+  INBOX
+  JUMPZ      A
+  COPYTO     4
+  JUMPN      D
+C: 
+  OUTBOX
+  JUMPZ      A
+  JUMP       C
+D: 
+  OUTBOX
+  BUMPUP        4
+  JUMPN      D
+  JUMP       A

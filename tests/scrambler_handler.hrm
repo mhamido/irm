@@ -1,12 +1,8 @@
 -- HUMAN RESOURCE MACHINE PROGRAM --
 
 a:
-    INBOX   
+    INBOX
     COPYTO   0
     INBOX   
     OUTBOX  
-    COPYFROM 0
-    OUTBOX  
-    JUMP     a
-
-
+    COPYFROM [0]
