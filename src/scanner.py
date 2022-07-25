@@ -93,7 +93,7 @@ class Scanner():
                     yield self.__finish(
                         start=char,
                         cond=lambda c: c.isalnum(),
-                        kind=lambda value: self.KEYWORDS.get(value, TokenKind.STRING)
+                        kind=lambda value: self.KEYWORDS.get(value.upper(), TokenKind.STRING)
                     )
 
                 case char:
