@@ -14,7 +14,7 @@ A small optimizer for code written using the instruction set of the game ["Human
   [X] Scanner
   [X] Parser
     [?] Better error messages?
-  [ ] Code Generator
+  [X] Code Generator
   [ ] Proper Tests
   [ ] Compiler from subset of python to HRM assembly.
   [ ] Optimizations
