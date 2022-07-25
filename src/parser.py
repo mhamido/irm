@@ -1,15 +1,23 @@
 import instr
-from typing import Callable, List
+from parse_error import ParseError
+from typing import Callable, Iterator, List, Optional
 from tokens import Token, TokenKind
 
 class Parser:
+  path: str
   current: int
   tokens: List[Token]
 
-  def __init__(self, token_iter) -> None:
+  def __init__(
+    self, 
+    tokens: Iterator[Token], 
+    path: Optional[str] = None
+  ) -> None:
     self.current = 0
     self.had_error = False
-    self.tokens = list(token_iter)
+    
+    self.path = path
+    self.tokens = list(tokens)
   
   def advance(self) -> Token:
     token = self.tokens[self.current]
@@ -25,7 +33,8 @@ class Parser:
   def error(self, got: Token, expecting: List[TokenKind]):
     self.had_error = True
     # TODO: Better error messages
-    raise SyntaxError(f"[line: {got.line}, column: {got.column}] Got: {got.kind} but expected: {expecting}")
+
+    raise ParseError(self.path, got, expecting)
 
   def expect(self, kind: TokenKind) -> Token:
     token = self.peek()
@@ -113,7 +122,7 @@ class Parser:
         comment = self.expect(TokenKind.STRING)
         return instr.Comment(label.value, comment.value)
 
-      case unknown:
+      case _:
           return self.error(
             got=token,
             expecting=[

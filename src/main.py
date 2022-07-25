@@ -1,23 +1,23 @@
 from sys import argv
-from instr import *
-from parser import Parser
+from emitter import Emitter
+from parser import ParseError, Parser
 from scanner import Scanner
 
 def run(path: str):
   with open(path) as file:
     text = file.read()
     scanner = Scanner(text)
-    parser = Parser(scanner)
+    parser = Parser(scanner, path)
 
     try:
-      for instr in parser.parse():
-        print(instr)
-    except SyntaxError as err:
-      print(err.msg)
-      print(f'In file: {path}')
+      instrs = list(parser.parse())
+      for instr in instrs:
+        print(repr(instr))
+      input()
+      print(Emitter(instrs, 4)())
+    except ParseError as err:
+      print(err.message)
       return
-    # for token in scanner:
-    #   print(token)
 
 if __name__ == "__main__":
   file = "tests/scrambler_handler.hrm"
