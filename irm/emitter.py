@@ -1,5 +1,5 @@
 from typing import Callable, Iterable, Iterator, List
-from instr import *
+from .instr import *
 
 
 class Emitter(Iterable[str], Callable[[], str]):

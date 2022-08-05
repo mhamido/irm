@@ -2,8 +2,8 @@ from abc import ABC
 from dataclasses import dataclass
 from textwrap import wrap
 from typing import List, Union
-from tokens import TokenKind
 
+from .tokens import TokenKind
 
 class Node(ABC):
     preds: List["Node"] = []

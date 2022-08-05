@@ -1,13 +1,13 @@
 from sys import argv
-from emitter import Emitter
-from parser import ParseError, Parser
-from scanner import Scanner
+from .emitter import Emitter
+from .parser import ParseError, Parser
+from .scanner import Scanner
 
 def run(path: str):
   with open(path) as file:
     text = file.read()
     scanner = Scanner(text)
-    parser = Parser(scanner, path, without_comments=True)
+    parser = Parser(scanner, path)
 
     try:
       instrs = list(parser.parse())

@@ -1,7 +1,8 @@
-import instr
-from parse_error import ParseError
 from typing import Callable, Dict, Iterator, List, Optional, Sequence
-from tokens import Token, TokenKind
+
+from . import instr
+from .parse_error import ParseError
+from .tokens import Token, TokenKind
 
 class Parser:
   path: str
@@ -45,10 +46,10 @@ class Parser:
 
   def parse(self) -> instr.Instr:
     while self.peek().kind != TokenKind.EOF:
-      instr = self.instr()
-      if isinstance(instr, instr.Trivia) and self.without_comments:
+      instruction = self.instr()
+      if isinstance(instruction, instr.Trivia) and self.without_comments:
         continue
-      yield self.instr()
+      yield instruction
     self.expect(TokenKind.EOF)
 
   def operand(self) -> instr.Operand:

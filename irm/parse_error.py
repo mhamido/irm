@@ -1,5 +1,6 @@
 from typing import Iterable
-from tokens import Token, TokenKind
+
+from .tokens import Token, TokenKind
 
 
 class ParseError(Exception):
