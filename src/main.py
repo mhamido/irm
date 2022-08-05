@@ -7,7 +7,7 @@ def run(path: str):
   with open(path) as file:
     text = file.read()
     scanner = Scanner(text)
-    parser = Parser(scanner, path)
+    parser = Parser(scanner, path, without_comments=True)
 
     try:
       instrs = list(parser.parse())

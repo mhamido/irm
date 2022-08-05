@@ -27,6 +27,7 @@ class Scanner():
 
         "DEFINE": TokenKind.DEFINE,
         "LABEL": TokenKind.LABEL,
+        "COMMENT": TokenKind.COMMENT,
     }
 
     def __init__(self, source: str):
@@ -72,13 +73,16 @@ class Scanner():
 
                 case ':':
                     yield self.make_token(':', TokenKind.COLON)
+                
+                case ';':
+                    yield self.make_token(';', TokenKind.SEMICOLON)
 
                 case '-' if self.peek() == '-':
                     self.advance()
                     yield self.__finish(
                         start='--',
                         cond=lambda c: c != '\n',
-                        kind=lambda _: TokenKind.COMMENT,
+                        kind=lambda _: TokenKind.SOURCE_COMMENT,
                         include_space=True
                     )
         

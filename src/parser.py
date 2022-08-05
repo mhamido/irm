@@ -1,20 +1,23 @@
 import instr
 from parse_error import ParseError
-from typing import Callable, Iterator, List, Optional
+from typing import Callable, Dict, Iterator, List, Optional, Sequence
 from tokens import Token, TokenKind
 
 class Parser:
   path: str
   current: int
   tokens: List[Token]
+  without_comments: bool
 
   def __init__(
     self, 
     tokens: Iterator[Token], 
-    path: Optional[str] = None
+    path: Optional[str] = None,
+    without_comments: bool = False
   ) -> None:
     self.current = 0
     self.had_error = False
+    self.without_comments = without_comments
     
     self.path = path
     self.tokens = list(tokens)
@@ -32,18 +35,19 @@ class Parser:
 
   def error(self, got: Token, expecting: List[TokenKind]):
     self.had_error = True
-    # TODO: Better error messages
-
     raise ParseError(self.path, got, expecting)
 
-  def expect(self, kind: TokenKind) -> Token:
+  def expect(self, *kinds: Sequence[TokenKind]) -> Token:
     token = self.peek()
-    if self.matches(kind):
+    if any(self.matches(kind) for kind in kinds):
       return self.advance()
-    return self.error(token, [kind])
+    return self.error(token, kinds)
 
   def parse(self) -> instr.Instr:
     while self.peek().kind != TokenKind.EOF:
+      instr = self.instr()
+      if isinstance(instr, instr.Trivia) and self.without_comments:
+        continue
       yield self.instr()
     self.expect(TokenKind.EOF)
 
@@ -77,8 +81,12 @@ class Parser:
   def instr(self):
     token = self.advance()
     match token.kind:
-      case TokenKind.COMMENT:
-        return self.instr()
+      case TokenKind.SOURCE_COMMENT:
+        return instr.SourceComment(token.value)
+
+      case TokenKind.COMMENT:        
+        label = self.expect(TokenKind.INTEGER, TokenKind.STRING)
+        return instr.Comment(label.value)
       
       case TokenKind.INBOX:
         return instr.Inbox()
@@ -118,10 +126,17 @@ class Parser:
         return instr.Label(token.value)
 
       case TokenKind.DEFINE:
-        label = self.expect(TokenKind.LABEL)
-        comment = self.expect(TokenKind.STRING)
-        return instr.Comment(label.value, comment.value)
+        tag = self.expect(TokenKind.LABEL, TokenKind.COMMENT)
+        label = self.expect(TokenKind.STRING, TokenKind.INTEGER)
+        contents = []
+        
+        while not self.matches(TokenKind.SEMICOLON):
+          contents.append(self.advance().value)
 
+        comment = ''.join(contents)
+        self.expect(TokenKind.SEMICOLON)
+        return instr.CommentDefinition(tag.kind, label.value, comment)
+        
       case _:
           return self.error(
             got=token,

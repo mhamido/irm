@@ -1,6 +1,8 @@
-from abc import ABC, abstractproperty
+from abc import ABC
 from dataclasses import dataclass
-from typing import List, Set
+from textwrap import wrap
+from typing import List, Union
+from tokens import TokenKind
 
 
 class Node(ABC):
@@ -115,12 +117,30 @@ class JumpIfZero(Instr):
     def __str__(self) -> str:
         return self._fmt('JUMPZ', self.target)
 
-## Comment Labels, Technically not an instruction ##
+class Trivia(Instr):
+    pass
+
 @dataclass(frozen=True)
-class Comment(Instr):
-    name: int
+class SourceComment(Trivia):
     comment: str
 
     def __str__(self) -> str:
-        return f'DEFINE LABEL {self.name}\n{self.comment}'
+        return self.comment
 
+@dataclass(frozen=True)
+class CommentDefinition(Trivia):
+    kind: TokenKind
+    label: Union[int, str]
+    contents: str 
+    
+    def __str__(self) -> str:
+        kind = "LABEL" if self.kind is TokenKind.LABEL else "COMMENT"
+        contents = '\n'.join(wrap(self.contents, 80))
+        return f"DEFINE {kind} {self.label}\n{contents};"
+
+@dataclass(frozen=True)
+class Comment(Trivia):
+    label: Union[int, str]
+
+    def __str__(self) -> str:
+        return self._fmt("COMMENT", str(self.label))

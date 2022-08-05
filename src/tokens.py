@@ -32,6 +32,8 @@ class TokenKind(Enum):
   EOF = auto()
 
   COMMENT = auto()
+  SOURCE_COMMENT = auto()
+  SEMICOLON = auto()
 
   def __str__(self) -> str:
     return self.__repr__()
