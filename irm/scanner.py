@@ -1,5 +1,4 @@
 from typing import Callable
-
 from .tokens import Token, TokenKind
 
 class Scanner():
